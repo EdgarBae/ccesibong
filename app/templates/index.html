@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Main News Slider Start -->
+
+<head>
+    <style>
+        body {
+            background-color: #ffffff; /* 배경색을 흰색으로 변경 */
+        }
+        .main-card {
+            padding: 16px;
+            background-color: #f9f9f9; /* 카드 배경색 추가 */
+        }
+        .image-card img {
+            border-radius: 8px;
+            object-fit: cover;
+            width: 100%;
+            height: auto;
+        }
+        .content-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 16px;
+        }
+            .btn-green {
+            background-color: green;
+            border-color: green;
+            color: white;
+        }
+        .btn-green:hover {
+            background-color: darkgreen;
+            border-color: darkgreen;
+        }
+    </style>
+</head>
+<div class="container my-5">
+    <div class="main-card">
+        <div class="row g-0">
+            <!-- Image Card -->
+            <div class="col-md-7 image-card">
+                <img src="{{ url_for('static', filename=travel[1]['image']) }}" alt="Main Image">
+            </div>
+            <!-- Content Card -->
+            <div class="col-md-5 content-card">
+                <!--                <h2 class="text-dark font-weight-bold">{{ travel[0]['title'] }}</h2>-->
+                <h2 class="text-dark font-weight-bold">
+                    쎄시봉 특집:<br>2024 액티브 시니어의 <br>라이프 스타일 트렌드 분석
+                </h2>
+                <p class="text-secondary mb-4">{{ travel[1]['content'] | safe }}</p>
+                <a href="{{ url_for('travel_detail', article_id=travel[1]['id']) }}" class="btn btn-primary">자세히 보기</a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Main News Slider End -->
+<!-- 이달의 컨텐츠 -->
+<div class="container my-5">
+    <div class="row">
+        <div class="col">
+            <h2>이달의 컨텐츠</h2>
+            <div class="row">
+                {% for article in travel[:1] %}
+                <div class="col-md-4">
+                    <div class="card">
+                        <img class="card-img-top" src="{{ url_for('static', filename=article['image']) }}"
+                             alt="{{ article['heading'] }}">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ article['title'] }}</h5>
+                            <a href="{{ url_for('article', category='travel', id=article['id']) }}"
+                               class="btn btn-primary">자세히 보기</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% for article in entertainment[:1] %}
+                <div class="col-md-4">
+                    <div class="card">
+                        <img class="card-img-top" src="{{ url_for('static', filename=article['image']) }}"
+                             alt="{{ article['title'] }}">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ article['title'] }}</h5>
+                            <a href="{{ url_for('article', category='entertainment', id=article['id']) }}"
+                               class="btn btn-primary">자세히 보기</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% for article in health[:1] %}
+                <div class="col-md-4">
+                    <div class="card">
+                        <img class="card-img-top" src="{{ url_for('static', filename=article['image']) }}"
+                             alt="{{ article['title'] }}">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ article['title'] }}</h5>
+                            <a href="{{ url_for('article', category='health', id=article['id']) }}"
+                               class="btn btn-primary">자세히 보기</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- 최신 트렌드 키워드 -->
+<div class="container my-5">
+    <div class="row">
+        <div class="col">
+            <h2>최신 트렌드 키워드</h2>
+            <div class="d-flex justify-content-end mb-3">
+                <a href="/trend_test" class="btn btn-primary">바로가기</a>
+            </div>
+            <div class="row">
+                <!-- 여행 키워드 -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title font-weight-bold" style="font-size: 1.25rem;">여행</h3>
+                            <table class="table table-striped">
+                                <thead>
+                                <tr>
+                                    <th scope="col">순위</th>
+                                    <th scope="col">키워드</th>
+                                    <th scope="col">건수</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for keyword in travel_keywords %}
+                                <tr>
+                                    <th scope="row">{{ loop.index }}</th>
+                                    <td>{{ keyword[0] }}</td>
+                                    <td>{{ keyword[1] }}</td>
+                                </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- 취미 키워드 -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title font-weight-bold" style="font-size: 1.25rem;">취미</h3>
+                            <table class="table table-striped">
+                                <thead>
+                                <tr>
+                                    <th scope="col">순위</th>
+                                    <th scope="col">키워드</th>
+                                    <th scope="col">건수</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for keyword in hobby_keywords %}
+                                <tr>
+                                    <th scope="row">{{ loop.index }}</th>
+                                    <td>{{ keyword[0] }}</td>
+                                    <td>{{ keyword[1] }}</td>
+                                </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- 건강 키워드 -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title font-weight-bold" style="font-size: 1.25rem;">건강</h3>
+                            <table class="table table-striped">
+                                <thead>
+                                <tr>
+                                    <th scope="col">순위</th>
+                                    <th scope="col">키워드</th>
+                                    <th scope="col">건수</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for keyword in health_keywords %}
+                                <tr>
+                                    <th scope="row">{{ loop.index }}</th>
+                                    <td>{{ keyword[0] }}</td>
+                                    <td>{{ keyword[1] }}</td>
+                                </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 브라보 마이 라이프 : 독자들의 일상 -->
+<div class="container my-5">
+    <div class="row">
+        <div class="col">
+            <h2>브라보 마이 라이프 : 독자들의 일상</h2>
+            <div class="d-flex justify-content-end mb-3">
+                <a href="/image_gallery" class="btn btn-primary">바로가기</a>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <img class="card-img-top" src="{{ url_for('static', filename='img/image_700.jpg') }}"
+                             alt="health1">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <img class="card-img-top" src="{{ url_for('static', filename='img/image_832.jpg') }}"
+                             alt="entertainment1">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <img class="card-img-top" src="{{ url_for('static', filename='img/image_833.jpg') }}"
+                             alt="travel1">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Footer Start -->
+<!-- 이달의 원픽쇼핑 아이템 -->
+<div class="container my-5">
+    <div class="row">
+        <div class="col">
+            <h2>이달의 원픽 쇼핑 아이템</h2>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <img class="card-img-top"
+                             src="https://image.msscdn.net/mfile_s01/_shopstaff/view.staff_65fcec462fee6.jpg?20240322113001"
+                             alt="Shopping Item 1">
+                        <div class="card-body">
+                            <h5 class="card-title">시니어 취향 저격 : 데님 펜츠</h5>
+                            <a href="https://www.musinsa.com/mz/brandsnap/view/399415" class="btn btn-green">구매하기</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <img class="card-img-top"
+                             src="{{ url_for('static', filename='img/golf.jpg') }}"
+                             alt="Shopping Item 2">
+                        <div class="card-body">
+                            <h5 class="card-title">MH626 아이언</h5>
+                            <a href="https://smartstore.naver.com/the2829/products/7687988605?NaPm=ct%3Dlx6vvkdk%7Cci%3Ddd7cd90ad12cf5eb05679b6aa05e0da1763db971%7Ctr%3Dsls%7Csn%3D5324825%7Chk%3Df352c216161481fea2df2bb627f93b131422119b"
+                               class="btn btn-green">구매하기</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <img class="card-img-top"
+                             src="{{ url_for('static', filename='img/mistrot.jpg') }}"
+                             alt="Shopping Item 3">
+                        <div class="card-body">
+                            <h5 class="card-title">〈미스트롯3〉 전국투어 콘서트</h5>
+                            <a href="https://tickets.interpark.com/goods/24003133" class="btn btn-green">구매하기</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <img class="card-img-top"
+                             src="https://image.hanatour.com/usr/cms/resize/800_0/2024/01/24/10000/bcbe1dcf-9c22-4cbe-80ce-0a81f650edaa.jpg"
+                             alt="Shopping Item 4">
+                        <div class="card-body">
+                            <h5 class="card-title">방콕/파타야</h5>
+                            <a href="https://www.hanatour.com/trp/pkg/CHPC0PKG0200M200?pkgCd=AAP2092406137CA&depDay=20240613&newWin=true"
+                               class="btn btn-green">구매하기</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Footer Start -->
+<div class="container-fluid text-light pt-5 px-sm-3 px-md-5" style="background-color: #000000;">
+    <div class="row">
+        <!-- Brand Section -->
+        <div class="col-lg-3 col-md-6 mb-5">
+            <a href="index.html" class="navbar-brand">
+                <h1 class="mb-2 mt-n2 display-5 text-uppercase">
+                    <span class="text-primary">C'EST SI BON
+                </h1>
+            </a>
+            <p>시니어에게 인생의 즐거움을 선사하는 <br> 맞춤형 큐레이션 플랫폼</p>
+            <div class="d-flex justify-content-start mt-4">
+                <a class="btn btn-outline-light text-center mr-2 px-0" style="width: 38px; height: 38px;"
+                   href="#"><i class="fab fa-twitter"></i></a>
+                <a class="btn btn-outline-light text-center mr-2 px-0" style="width: 38px; height: 38px;"
+                   href="#"><i class="fab fa-facebook-f"></i></a>
+                <a class="btn btn-outline-light text-center mr-2 px-0" style="width: 38px; height: 38px;"
+                   href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a class="btn btn-outline-light text-center mr-2 px-0" style="width: 38px; height: 38px;"
+                   href="#"><i class="fab fa-instagram"></i></a>
+                <a class="btn btn-outline-light text-center mr-2 px-0" style="width: 38px; height: 38px;"
+                   href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="col-lg-3 col-md-6 mb-5">
+            <h4 class="font-weight-bold mb-4">Categories</h4>
+            <div class="d-flex flex-wrap m-n1">
+                <a href="#" class="btn btn-sm btn-outline-light m-1">Politics</a>
+                <a href="#" class="btn btn-sm btn-outline-light m-1">Business</a>
+                <!-- Add more categories as needed -->
+            </div>
+        </div>
+
+        <!-- Tags Section -->
+        <div class="col-lg-3 col-md-6 mb-5">
+            <h4 class="font-weight-bold mb-4">Tags</h4>
+            <div class="d-flex flex-wrap m-n1">
+                <a href="#" class="btn btn-sm btn-outline-light m-1">Travel</a>
+                <a href="#" class="btn btn-sm btn-outline-light m-1">Sports</a>
+                <!-- Add more tags as needed -->
+            </div>
+        </div>
+
+        <!-- Quick Links Section -->
+        <div class="col-lg-3 col-md-6 mb-5">
+            <h4 class="font-weight-bold mb-4">Quick Links</h4>
+            <div class="d-flex flex-column justify-content-start">
+                <a class="text-light mb-2" href="#"><i class="fa fa-angle-right text-primary mr-2"></i>About</a>
+                <a class="text-light mb-2" href="#"><i class="fa fa-angle-right text-primary mr-2"></i>Advertise</a>
+                <a class="text-light" href="#"><i class="fa fa-angle-right text-primary mr-2"></i>Contact</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Copyright and Credits -->
+<div class="container-fluid py-4 px-sm-3 px-md-5" style="background-color: #000000; color: white;">
+    <p class="m-0 text-center">
+        Designed by <span class="font-weight-bold">프랙티컴 5팀 : import rainbow as C'est Si Bon / 조원 : 박수현, 강정기, 김진성, 김기홍, 박진주, 김민교, 배봉환</span>
+    </p>
+</div>
+<!-- Footer End -->
+
+{% endblock %}

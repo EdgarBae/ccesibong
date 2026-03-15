@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <title>AI 기사쓰기</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
+</head>
+<body>
+<div class="container mt-5">
+    <h1>AI 기사쓰기</h1>
+    <div class="row">
+        <!-- 주제 입력 및 기사 생성 -->
+        <div class="col-md-12">
+            <form id="articleForm">
+                <div class="form-group">
+                    <label for="title">기사 제목:</label>
+                    <input type="text" class="form-control" name="title" id="title" placeholder="기사 제목을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label for="agenda1">1. 토픽별 키워드 :</label>
+                    <textarea class="form-control" id="agenda1" name="agenda1" rows="2" placeholder="아젠다 1을 입력하세요"></textarea>
+                    <script>
+                        CKEDITOR.replace('agenda1');
+                    </script>
+                </div>
+                <div class="form-group">
+                    <label for="agenda2">2. 연관 키워드 :</label>
+                    <textarea class="form-control" id="agenda2" name="agenda2" rows="2" placeholder="아젠다 2를 입력하세요"></textarea>
+                    <script>
+                        CKEDITOR.replace('agenda2');
+                    </script>
+                </div>
+                <div class="form-group">
+                    <label for="agenda3">3. Means End Chain :</label>
+                    <textarea class="form-control" id="agenda3" name="agenda3" rows="2" placeholder="아젠다 3을 입력하세요"></textarea>
+                    <script>
+                        CKEDITOR.replace('agenda3');
+                    </script>
+                </div>
+                <button type="button" class="btn btn-primary mt-2" onclick="generateArticleContent()">기사 생성</button>
+            </form>
+        </div>
+        <!-- 기사 입력 및 저장 -->
+        <div class="col-md-12 mt-4" id="articleSection" style="display:none;">
+            <form id="saveArticleForm">
+                <div class="form-group">
+                    <label for="summary">요약:</label>
+                    <input type="text" class="form-control" name="summary" id="summary" placeholder="기사 요약을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label for="category">카테고리 선택:</label>
+                    <select class="form-control" name="category" id="category">
+                        <option value="health">Health</option>
+                        <option value="travel">Travel</option>
+                        <option value="entertainment">Entertainment</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="image">대표 이미지:</label>
+                    <input type="file" class="form-control-file" id="image" name="image">
+                </div>
+                <div class="form-group">
+                    <label for="content">내용:</label>
+                    <textarea class="form-control" id="content" name="content" style="height: 400px; width: 100%;"></textarea>
+                    <script>
+                        CKEDITOR.replace('content', {
+                            height: '400px',
+                            width: '100%'
+                        });
+                    </script>
+                </div>
+                <div id="subarticles">
+                    <div class="form-group">
+                        <label for="subheading1">소제목1:</label>
+                        <input type="text" class="form-control" name="subheading1" id="subheading1" placeholder="소제목1을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label for="subimage1">이미지1:</label>
+                        <input type="file" class="form-control-file" id="subimage1" name="subimage1">
+                    </div>
+                    <div class="form-group">
+                        <label for="subcontent1">기사1:</label>
+                        <textarea class="form-control" id="subcontent1" name="subcontent1" style="height: 200px; width: 100%;"></textarea>
+                        <script>
+                            CKEDITOR.replace('subcontent1', {
+                                height: '200px',
+                                width: '100%'
+                            });
+                        </script>
+                    </div>
+                    <div class="form-group">
+                        <label for="subheading2">소제목2:</label>
+                        <input type="text" class="form-control" name="subheading2" id="subheading2" placeholder="소제목2을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label for="subimage2">이미지2:</label>
+                        <input type="file" class="form-control-file" id="subimage2" name="subimage2">
+                    </div>
+                    <div class="form-group">
+                        <label for="subcontent2">기사2:</label>
+                        <textarea class="form-control" id="subcontent2" name="subcontent2" style="height: 200px; width: 100%;"></textarea>
+                        <script>
+                            CKEDITOR.replace('subcontent2', {
+                                height: '200px',
+                                width: '100%'
+                            });
+                        </script>
+                    </div>
+                    <div class="form-group">
+                        <label for="subheading3">소제목3:</label>
+                        <input type="text" class="form-control" name="subheading3" id="subheading3" placeholder="소제목3을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label for="subimage3">이미지3:</label>
+                        <input type="file" class="form-control-file" id="subimage3" name="subimage3">
+                    </div>
+                    <div class="form-group">
+                        <label for="subcontent3">기사3:</label>
+                        <textarea class="form-control" id="subcontent3" name="subcontent3" style="height: 200px; width: 100%;"></textarea>
+                        <script>
+                            CKEDITOR.replace('subcontent3', {
+                                height: '200px',
+                                width: '100%'
+                            });
+                        </script>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-success mt-2" onclick="saveArticle()">기사 저장</button>
+            </form>
+        </div>
+    </div>
+    <div id="message"></div>
+    <script>
+        function generateArticleContent() {
+            const title = document.getElementById('title').value;
+            const agenda1 = CKEDITOR.instances['agenda1'].getData();
+            const agenda2 = CKEDITOR.instances['agenda2'].getData();
+            const agenda3 = CKEDITOR.instances['agenda3'].getData();
+
+            const subtopics = [agenda1, agenda2, agenda3].filter(line => line.trim() !== '');
+
+            const promises = subtopics.map((subtopic, index) => {
+                return fetch('/generate-article-content', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ subtopic: subtopic })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    return { subtopic: subtopic, content: data.content, index: index + 1 };
+                });
+            });
+
+            Promise.all(promises)
+            .then(results => {
+                let content = "";
+                results.forEach(result => {
+                    content += `<h2>${result.subtopic}</h2><p>${result.content.replace(/\n/g, '<br>')}</p>`;
+                    document.getElementById(`subheading${result.index}`).value = result.subtopic;
+                    CKEDITOR.instances[`subcontent${result.index}`].setData(result.content.replace(/\n/g, '<br>'));
+                });
+
+                CKEDITOR.instances['content'].setData(content);
+                document.getElementById('articleSection').style.display = 'block';
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                document.getElementById('message').innerText = `Error: ${error}`;
+            });
+        }
+
+        function saveArticle() {
+            const title = document.getElementById('title').value;
+            const summary = document.getElementById('summary').value;
+            const category = document.getElementById('category').value;
+            const content = CKEDITOR.instances['content'].getData();
+            const imageFile = document.getElementById('image').files[0];
+            const subarticles = [];
+
+            for (let i = 1; i <= 3; i++) {
+                const subimageFile = document.getElementById(`subimage${i}`).files[0];
+                subarticles.push({
+                    heading: document.getElementById(`subheading${i}`).value,
+                    image: subimageFile ? subimageFile.name : 'default.jpg',
+                    content: CKEDITOR.instances[`subcontent${i}`].getData()
+                });
+            }
+
+            const formData = new FormData();
+            formData.append('title', title);
+            formData.append('summary', summary);
+            formData.append('category', category);
+            formData.append('content', content);
+            formData.append('subarticles', JSON.stringify(subarticles));
+
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            for (let i = 1; i <= 3; i++) {
+                const subimageFile = document.getElementById(`subimage${i}`).files[0];
+                if (subimageFile) {
+                    formData.append(`subimage${i}`, subimageFile);
+                }
+            }
+
+            fetch('/save-article', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('message').innerText = data.message;
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                document.getElementById('message').innerText = `Error: ${error}`;
+            });
+        }
+    </script>
+</div>
+</body>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background-color: #ffffff;
+        }
+        .main-container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .feature-img, .main-image {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+        }
+        .feature-img img, .main-image {
+            width: 80%;
+            height: auto;
+            object-fit: cover;
+        }
+        .heading, .main-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .content, .main-summary {
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">홈</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('entertainment') }}">엔터테인먼트</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ article['title'] }}</li>
+        </ol>
+    </nav>
+
+    <div class="main-container">
+        <style>
+            .main-title {
+                font-size: 26px; /* 기존 크기에서 2포인트 증가 */
+            }
+
+            .heading {
+                font-size: 24px; /* 기존 크기에서 2포인트 증가 */
+            }
+
+            .content {
+                font-size: 18px; /* 기존 크기에서 2포인트 증가 */
+            }
+        </style>
+
+        <!-- Combined Articles -->
+        <div id="articles" class="combined-articles mt-5">
+            <!-- Main Article as First Sub Article -->
+            <div class="article-container mb-4">
+                <h2 class="heading main-title">{{ article['title'] }}</h2>
+                <div class="feature-img mb-2">
+                    <img class="img-fluid" src="{{ url_for('static', filename=article['image']) }}"
+                         alt="{{ article['title'] }}">
+                </div>
+                <div class="content">{{ article['content'] | safe }}</div>
+            </div>
+
+            <!-- Sub Articles -->
+            {% for subarticle in article['subarticles'] %}
+            <div class="article-container mb-4">
+                <h2 class="heading">{{ subarticle['heading'] | safe }}</h2>
+                <div class="feature-img mb-2">
+                    <img class="img-fluid" src="{{ url_for('static', filename=subarticle['image']) }}"
+                         alt="{{ subarticle['heading'] }}">
+                </div>
+                <div class="content">{{ subarticle['content'] | replace('\n', '<br>') | safe }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Navigation Area -->
+    <div class="navigation-area mt-5">
+        <div class="row">
+            {% if previous_article %}
+            <div class="col-md-6 text-left">
+                <a href="{{ url_for('entertainment_detail', article_id=previous_article.id) }}"
+                   class="btn btn-secondary">
+                    이전 기사: {{ previous_article['title'] }}
+                </a>
+            </div>
+            {% endif %}
+
+            {% if next_article %}
+            <div class="col-md-6 text-right">
+                <a href="{{ url_for('entertainment_detail', article_id=next_article.id) }}" class="btn btn-secondary">
+                    다음 기사: {{ next_article['title'] }}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="mt-4 text-center">
+        <a href="{{ url_for('entertainment') }}" class="btn btn-primary"><i class="fas fa-arrow-left"></i> 엔터테인먼트 페이지로 돌아가기</a>
+    </div>
+</div>
+{% endblock %}

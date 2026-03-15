@@ -1,0 +1,1016 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <div class="container mt-3">
+        <!-- 메뉴 링크 -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">홈</a></li>
+                <li class="breadcrumb-item active" aria-current="page">트렌드 차트</li>
+            </ol>
+        </nav>
+        <hr>
+        <div class="btn-group" role="group" aria-label="Category Buttons">
+            <button type="button" class="btn btn-outline-primary" onclick="location.href='{{ url_for('health') }}'">건강
+            </button>
+            <button type="button" class="btn btn-outline-primary" onclick="location.href='{{ url_for('travel') }}'">여행
+            </button>
+            <button type="button" class="btn btn-outline-primary" onclick="location.href='{{ url_for('hobbies') }}'">취미
+            </button>
+            <button type="button" class="btn btn-outline-primary" onclick="location.href='{{ url_for('learning') }}'">배움
+            </button>
+        </div>
+    </div>
+</head>
+<body>
+
+<div class="container mt-3">
+    <div class="trend-title">
+        <p class="bold" style="font-weight: bold;">연간 트렌드</p>
+
+        <select name="year" onchange="updateYear(this.value)">
+            <option value="2022">2022년</option>
+            <option value="2023">2023년</option>
+            <option value="2024" selected>2024년</option>
+        </select>
+        <select name="quarter" onchange="updateQuarter(this.value)">
+            <option value="1분기">1분기 (1~3월)</option>
+            <option value="2분기">2분기 (4~6월)</option>
+            <option value="3분기">3분기 (7~9월)</option>
+            <option value="4분기">4분기 (10~12월)</option>
+        </select>
+        <div class="row">
+            {% for topic, data in {
+            '건강': [
+            ('1', '다이어트', '100회'),
+            ('2', '요가', '95회'),
+            ('3', '워킹', '90회'),
+            ('4', '명상', '85회'),
+            ('5', '헬스', '80회'),
+            ('6', '재활', '75회'),
+            ('7', '영양제', '70회'),
+            ('8', '수면', '65회'),
+            ('9', '스트레칭', '60회'),
+            ('10', '건강검진', '55회')
+            ],
+            '여행': [
+            ('1', '제주 한달 살기', '200회'),
+            ('2', '강원도 서핑', '190회'),
+            ('3', '일본 온천 여행', '180회'),
+            ('4', '태국 방콕', '170회'),
+            ('5', '유럽 배낭여행', '160회'),
+            ('6', '호주 캠핑', '150회'),
+            ('7', '뉴질랜드 하이킹', '140회'),
+            ('8', '파리 미술관 투어', '130회'),
+            ('9', '하와이 서핑', '120회'),
+            ('10', '스페인 타파스 투어', '110회')
+            ],
+            '취미': [
+            ('1', '사진촬영', '110회'),
+            ('2', '수채화 그리기', '105회'),
+            ('3', '독서', '100회'),
+            ('4', '요리', '95회'),
+            ('5', '뜨개질', '90회'),
+            ('6', '가구 제작', '85회'),
+            ('7', '원예', '80회'),
+            ('8', '포토샵', '75회'),
+            ('9', '블로그 운영', '70회'),
+            ('10', '스크랩북', '65회')
+            ]
+            }.items() %}
+
+            <div class="col-md-4">
+                <div class="card card-background">
+                    <div class="card-body">
+                        <h5 class="card-title bold">{{ topic }}</h5>
+                        <div class="table-responsive">
+                            <table class="table align-items-center mb-0 small-text">
+                                <thead>
+                                <tr>
+                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">순위
+                                    </th>
+                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">
+                                        키워드
+                                    </th>
+                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">언급건수
+                                    </th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for rank, keyword, count in data %}
+                                <tr>
+                                    <td class="{{ 'highlight' if loop.index <= 3 else '' }}">{{ rank }}</td>
+                                    <td class="{{ 'highlight' if loop.index <= 3 else '' }}">{{ keyword }}</td>
+                                    <td class="{{ 'highlight' if loop.index <= 3 else '' }}">{{ count }}</td>
+                                </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <hr> <!-- 구분선 -->
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 새로운 컨텐츠 추가: 연관어 그래프, 블로그 리스트, 유튜브 리스트 -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8"> <!-- 연관어 그래프 -->
+                <div class="card" style="height: 400px;>
+                    <div class=" card-body
+                ">
+                <h5 class="card-title" style="font-weight: bold;">연관어 그래프</h5>
+                <div class="analysis-without-top-card">
+                    <div id="associationWordCloud">
+                        <svg width="553.611" height="400" style="overflow: visible;">
+                            <defs>
+                                <linearGradient id="grad0" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#000000" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad1" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#FF4A6F" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#FF4A6F" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad2" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#FF9A3C" stop-opacity="1">
+                                    </stop>
+                                    <stop offset="100%" stop-color="#FF9A3C" stop-opacity="1">
+                                    </stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad3" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#FFC75A" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#FFC75A" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad4" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#F0C055" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#F0C055" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad5" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#A3BF52" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#A3BF52" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad6" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#62C796" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#62C796" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad7" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#7DD0E2" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#7DD0E2" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad8" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#85A5F2" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#85A5F2" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad9" x1="0%" y1="100%" x2="0%" y2="0%" spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#95B3E1" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#95B3E1" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad10" x1="0%" y1="100%" x2="0%" y2="0%"
+                                                spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#FF7B76" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#FF7B76" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <defs>
+                                <linearGradient id="grad11" x1="0%" y1="100%" x2="0%" y2="0%"
+                                                spreadMethod="pad">
+                                    <stop offset="0%" stop-color="#8C9DB6" stop-opacity="1"></stop>
+                                    <stop offset="100%" stop-color="#8C9DB6" stop-opacity="1"></stop>
+                                </linearGradient>
+                            </defs>
+                            <g class="canvas" transform="translate(0,0)">
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="292.9916255460495" y2="126.566033810788"
+                                      name="associationPair0"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="66.77301310892355" y2="225.6205113723634"
+                                      name="associationPair1"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="372.6155951091629" y2="226.2769058769636"
+                                      name="associationPair2"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="167.47189499895603" y2="215.17094117584583"
+                                      name="associationPair3"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="487.6883728063211" y2="198.8441403086463"
+                                      name="associationPair4"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="275.566881776721" y2="311.3089886852047"
+                                      name="associationPair5"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="393.79111789846127" y2="315.1950274387417"
+                                      name="associationPair6"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="218.78854458571502" y2="68.4389383087614"
+                                      name="associationPair7"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="99.52906305699196" y2="137.613542578241"
+                                      name="associationPair8"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="435.0750732765649" y2="289.2861340318989"
+                                      name="associationPair9"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="116.46224175409358" y2="276.06901272945186"
+                                      name="associationPair10"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="431.9570039649652" y2="166.59367196532133"
+                                      name="associationPair11"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="237.5056681388889" y2="264.7114050500925"
+                                      name="associationPair12"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="285.05130669550397" y2="32.0560007165126"
+                                      name="associationPair13"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="230.4883468366195" y2="122.96373875506991"
+                                      name="associationPair14"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="431.1177532964942" y2="240.65780148786504"
+                                      name="associationPair15"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="312.16678360028726" y2="83.52296424850077"
+                                      name="associationPair16"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="183.301213362481" y2="269.51812640679833"
+                                      name="associationPair17"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="441.6011043482729" y2="102.52956477760262"
+                                      name="associationPair18"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="185.24966952810146" y2="142.89296066137567"
+                                      name="associationPair19"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="140.11200883878163" y2="333.0512339389222"
+                                      name="associationPair20"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="214.89263550527988" y2="340.60340319278606"
+                                      name="associationPair21"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="301.57166575780076" y2="366.7118086866472"
+                                      name="associationPair22"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="340.2141228134508" y2="319.39315676840044"
+                                      name="associationPair23"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="360.2837718106253" y2="144.66129888475982"
+                                      name="associationPair24"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="382.37848062271246" y2="66.86529165071873"
+                                      name="associationPair25"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="121.89282313348914" y2="180.14271193213546"
+                                      name="associationPair26"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="162.54462093283968" y2="69.99245659806843"
+                                      name="associationPair27"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="336.3420802129486" y2="261.1644147788416"
+                                      name="associationPair28"></line>
+                                <line class="association_link"
+                                      style="stroke: rgb(205, 208, 215); stroke-width: 1px;"
+                                      x1="276.8055" y1="200" x2="111.00033289413776" y2="87.2303604796244"
+                                      name="associationPair29"></line>
+                                <g class="association_node" name="associationPair0"
+                                   transform="translate(-4.948355636982279,-46.967460169923996)">
+                                    <rect x="265.93998118303176px" y="157.533493980712px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad3&quot;); cursor: pointer;"></rect>
+                                    <text x="297.93998118303176px" y="173.533493980712px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">시장
+                                    </text>
+                                    <text class="elementForChartModify" x="329.93998118303176px"
+                                          y="161.533493980712px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair1"
+                                   transform="translate(-234.12545249643077,-22.12316549835066)">
+                                    <rect x="268.8984656053543px" y="231.74367687071407px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad3&quot;); cursor: pointer;"></rect>
+                                    <text x="300.8984656053543px" y="247.74367687071407px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">주택
+                                    </text>
+                                    <circle class="elementForChartModify" cx="332.8984656053543px"
+                                            cy="231.74367687071407px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="332.8984656053543px"
+                                          y="235.74367687071407px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair2"
+                                   transform="translate(-101.57799540079432,-48.22269979371856)">
+                                    <rect x="442.1935905099572px" y="258.4996056706822px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="474.1935905099572px" y="274.4996056706822px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">가격
+                                    </text>
+                                    <circle class="elementForChartModify" cx="506.1935905099572px"
+                                            cy="258.4996056706822px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="506.1935905099572px"
+                                          y="262.4996056706822px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair3"
+                                   transform="translate(211.27319037890396,200.0822550175473)">
+                                    <rect x="-83.80129537994787px" y="-0.9113138417014746px" rx="14" ry="12"
+                                          width="80.0035px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad3&quot;); cursor: pointer;"></rect>
+                                    <text x="-43.801295379947874px" y="15.088686158298525px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">아파트
+                                    </text>
+                                    <circle class="elementForChartModify" cx="-3.8012953799478737px"
+                                            cy="-0.9113138417014746px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="-3.8012953799478737px"
+                                          y="3.0886861582985254px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair4"
+                                   transform="translate(-10.110257668884303,-46.47337963850836)">
+                                    <rect x="465.7986304752054px" y="229.31751994715466px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="497.7986304752054px" y="245.31751994715466px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">투자
+                                    </text>
+                                    <circle class="elementForChartModify" cx="529.7986304752054px"
+                                            cy="229.31751994715466px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="529.7986304752054px"
+                                          y="233.31751994715466px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair5"
+                                   transform="translate(-48.79872703803774,20.367668589671496)">
+                                    <rect x="292.3656088147588px" y="274.94132009553323px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="324.3656088147588px" y="290.94132009553323px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">사업
+                                    </text>
+                                    <circle class="elementForChartModify" cx="356.3656088147588px"
+                                            cy="274.94132009553323px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="356.3656088147588px"
+                                          y="278.94132009553323px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair6"
+                                   transform="translate(59.9820550071065,-78.71232044401808)">
+                                    <rect x="301.80906289135476px" y="377.9073478827598px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="333.80906289135476px" y="393.9073478827598px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">경제
+                                    </text>
+                                    <circle class="elementForChartModify" cx="365.80906289135476px"
+                                            cy="377.9073478827598px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="365.80906289135476px"
+                                          y="381.9073478827598px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair7"
+                                   transform="translate(-60.41973929598039,-38.23698320593266)">
+                                    <rect x="247.20828388169542px" y="90.67592151469405px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad3&quot;); cursor: pointer;"></rect>
+                                    <text x="279.2082838816954px" y="106.67592151469405px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">서울
+                                    </text>
+                                    <circle class="elementForChartModify" cx="311.2082838816954px"
+                                            cy="90.67592151469405px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="311.2082838816954px"
+                                          y="94.67592151469405px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair8"
+                                   transform="translate(41.58199666719009,-65.27532381649522)">
+                                    <rect x="25.947066389801876px" y="186.88886639473623px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="57.947066389801876px" y="202.88886639473623px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">금융
+                                    </text>
+                                    <circle class="elementForChartModify" cx="89.94706638980188px"
+                                            cy="186.88886639473623px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="89.94706638980188px"
+                                          y="190.88886639473623px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair9"
+                                   transform="translate(-86.2829467684945,-54.642418955606274)">
+                                    <rect x="489.35802004505945px" y="327.92855298750516px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="521.3580200450594px" y="343.92855298750516px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">자산
+                                    </text>
+                                    <circle class="elementForChartModify" cx="553.3580200450594px"
+                                            cy="327.92855298750516px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="553.3580200450594px"
+                                          y="331.92855298750516px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair10"
+                                   transform="translate(30.522455991772144,30.480544699066343)">
+                                    <rect x="53.939785762321435px" y="229.5884680303855px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="85.93978576232143px" y="245.5884680303855px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">지역
+                                    </text>
+                                    <circle class="elementForChartModify" cx="117.93978576232143px"
+                                            cy="229.5884680303855px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="117.93978576232143px"
+                                          y="233.5884680303855px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair11"
+                                   transform="translate(-187.9424020741557,-14.270236285132455)">
+                                    <rect x="587.899406039121px" y="164.8639082504538px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="619.899406039121px" y="180.8639082504538px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">경기
+                                    </text>
+                                    <circle class="elementForChartModify" cx="651.899406039121px"
+                                            cy="164.8639082504538px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="651.899406039121px"
+                                          y="168.8639082504538px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair12"
+                                   transform="translate(-32.58287987836997,-76.14065668189926)">
+                                    <rect x="238.08854801725886px" y="324.85206173199174px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="270.08854801725886px" y="340.85206173199174px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">거래
+                                    </text>
+                                    <circle class="elementForChartModify" cx="302.08854801725886px"
+                                            cy="324.85206173199174px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="302.08854801725886px"
+                                          y="328.85206173199174px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair13"
+                                   transform="translate(-122.52278600373228,-69.15336158334131)">
+                                    <rect x="375.57409269923625px" y="85.20936229985391px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="407.57409269923625px" y="101.20936229985391px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">규모
+                                    </text>
+                                    <circle class="elementForChartModify" cx="439.57409269923625px"
+                                            cy="85.20936229985391px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="439.57409269923625px"
+                                          y="89.20936229985391px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair14"
+                                   transform="translate(-84.26417631520344,121.3413569764573)">
+                                    <rect x="282.75252315182297px" y="-14.377618221387397px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="314.75252315182297px" y="1.6223817786126027px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">대출
+                                    </text>
+                                    <circle class="elementForChartModify" cx="346.75252315182297px"
+                                            cy="-14.377618221387397px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="346.75252315182297px"
+                                          y="-10.377618221387397px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair15"
+                                   transform="translate(-158.10068015261018,-91.4555670410189)">
+                                    <rect x="557.2184334491044px" y="316.11336852888394px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="589.2184334491044px" y="332.11336852888394px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">재산
+                                    </text>
+                                    <circle class="elementForChartModify" cx="621.2184334491044px"
+                                            cy="316.11336852888394px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="621.2184334491044px"
+                                          y="320.11336852888394px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair16"
+                                   transform="translate(-95.85150789394444,-70.63376953425605)">
+                                    <rect x="376.0182914942317px" y="138.15673378275682px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="408.0182914942317px" y="154.15673378275682px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">영향
+                                    </text>
+                                    <circle class="elementForChartModify" cx="440.0182914942317px"
+                                            cy="138.15673378275682px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="440.0182914942317px"
+                                          y="142.15673378275682px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair17"
+                                   transform="translate(66.32216384255587,-71.09881504307305)">
+                                    <rect x="84.97904951992513px" y="324.6169414498714px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad4&quot;); cursor: pointer;"></rect>
+                                    <text x="116.97904951992513px" y="340.6169414498714px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">기준
+                                    </text>
+                                    <circle class="elementForChartModify" cx="148.97904951992513px"
+                                            cy="324.6169414498714px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="148.97904951992513px"
+                                          y="328.6169414498714px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair18"
+                                   transform="translate(-67.22842149129963,-108.5011346888333)">
+                                    <rect x="476.8295258395725px" y="195.03069946643592px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="508.8295258395725px" y="211.03069946643592px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">평균
+                                    </text>
+                                    <circle class="elementForChartModify" cx="540.8295258395725px"
+                                            cy="195.03069946643592px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="540.8295258395725px"
+                                          y="199.03069946643592px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair19"
+                                   transform="translate(144.669502110675,126.20134039778961)">
+                                    <rect x="16.580167417426452px" y="0.69162026358606px" rx="14" ry="12"
+                                          width="48.0069px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad3&quot;); cursor: pointer;"></rect>
+                                    <text x="40.58016741742645px" y="16.69162026358606px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">집
+                                    </text>
+                                    <circle class="elementForChartModify" cx="64.58016741742645px"
+                                            cy="0.69162026358606px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="64.58016741742645px"
+                                          y="4.69162026358606px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair20"
+                                   transform="translate(11.342699822249932,40.78391276592885)">
+                                    <rect x="96.76930901653171px" y="276.2673211729934px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="128.7693090165317px" y="292.2673211729934px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">정책
+                                    </text>
+                                    <circle class="elementForChartModify" cx="160.7693090165317px"
+                                            cy="276.2673211729934px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="160.7693090165317px"
+                                          y="280.2673211729934px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair21"
+                                   transform="translate(-55.43164720819647,-10.673907630591088)">
+                                    <rect x="238.32428271347635px" y="335.27731082337715px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="270.32428271347635px" y="351.27731082337715px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">공시
+                                    </text>
+                                    <circle class="elementForChartModify" cx="302.32428271347635px"
+                                            cy="335.27731082337715px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="302.32428271347635px"
+                                          y="339.27731082337715px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair22"
+                                   transform="translate(-18.27009676234806,105.8015938630985)">
+                                    <rect x="287.8417625201488px" y="244.9102148235487px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="319.8417625201488px" y="260.9102148235487px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">결과
+                                    </text>
+                                    <circle class="elementForChartModify" cx="351.8417625201488px"
+                                            cy="244.9102148235487px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="351.8417625201488px"
+                                          y="248.9102148235487px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair23"
+                                   transform="translate(-122.83837718391425,-25.31479702429459)">
+                                    <rect x="431.05249999736503px" y="328.70795379269504px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad2&quot;); cursor: pointer;"></rect>
+                                    <text x="463.05249999736503px" y="344.70795379269504px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">정부
+                                    </text>
+                                    <circle class="elementForChartModify" cx="495.05249999736503px"
+                                            cy="328.70795379269504px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="495.05249999736503px"
+                                          y="332.70795379269504px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">x
+                                    </text>
+                                </g>
+                                <g class="association_node" name="associationPair24"
+                                   transform="translate(-42.26571199066436,-52.69888525021983)">
+                                    <rect x="346.5494838012896px" y="181.36018413497965px" rx="14" ry="12"
+                                          width="112px"
+                                          height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="402.5494838012896px" y="197.36018413497965px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">부동산시장
+                                    </text>
+                                    <circle class="elementForChartModify" cx="458.5494838012896px"
+                                            cy="181.36018413497965px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="458.5494838012896px"
+                                          y="185.36018413497965px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair25"
+                                   transform="translate(73.56475668006054,30.706210910352638)">
+                                    <rect x="276.81372394265196px" y="20.159080740366093px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="308.81372394265196px" y="36.15908074036609px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">공급
+                                    </text>
+                                    <circle class="elementForChartModify" cx="340.81372394265196px"
+                                            cy="20.159080740366093px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="340.81372394265196px"
+                                          y="24.159080740366093px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair26"
+                                   transform="translate(-45.01010628497973,-5.064381107375425)">
+                                    <rect x="134.90292941846886px" y="169.20709303951088px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="166.90292941846886px" y="185.20709303951088px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">정보
+                                    </text>
+                                    <circle class="elementForChartModify" cx="198.90292941846886px"
+                                            cy="169.20709303951088px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="198.90292941846886px"
+                                          y="173.20709303951088px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair27"
+                                   transform="translate(-101.59705018550903,0.8224521885537257)">
+                                    <rect x="240.1416711183487px" y="53.1700044095147px" rx="14" ry="12"
+                                          width="48.0069px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="264.1416711183487px" y="69.1700044095147px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">돈
+                                    </text>
+                                    <circle class="elementForChartModify" cx="288.1416711183487px"
+                                            cy="53.1700044095147px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="288.1416711183487px"
+                                          y="57.1700044095147px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair28"
+                                   transform="translate(-40.13439860084974,-10.46750045760291)">
+                                    <rect x="344.4764788137983px" y="255.6319152364445px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="376.4764788137983px" y="271.6319152364445px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">절차
+                                    </text>
+                                    <circle class="elementForChartModify" cx="408.4764788137983px"
+                                            cy="255.6319152364445px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="408.4764788137983px"
+                                          y="259.6319152364445px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair29"
+                                   transform="translate(-60.989447274167574,50.021999464795385)">
+                                    <rect x="139.98978016830534px" y="21.20836101482901px" rx="14" ry="12"
+                                          width="64.0139px" height="32px" name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad6&quot;); cursor: pointer;"></rect>
+                                    <text x="171.98978016830534px" y="37.20836101482901px" dy=".35em"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer">수준
+                                    </text>
+                                    <circle class="elementForChartModify" cx="203.98978016830534px"
+                                            cy="21.20836101482901px" r="10"
+                                            style="fill-opacity: 1; fill: rgb(66, 66, 66); cursor: pointer;"
+                                            cursor="pointer"></circle>
+                                    <text class="elementForChartModify" x="203.98978016830534px"
+                                          y="25.20836101482901px"
+                                          style="font-size: 16px; font-weight: bold; fill: rgb(255, 255, 255); cursor: pointer;"
+                                          text-anchor="middle" cursor="pointer"></text>
+                                </g>
+                                <g class="association_node" name="associationPair30" transform="translate(0,0)">
+                                    <rect x="232.8055px" y="182px" rx="14" ry="12" width="89.9757px"
+                                          height="36px"
+                                          name="rectForAssociation"
+                                          style="fill-opacity: 1; fill: url(&quot;#grad0&quot;); cursor: default;"></rect>
+                                    <text x="276.8055px" y="200px" dy=".35em"
+                                          style="font-size: 18px; font-weight: bold; fill: rgb(255, 255, 255); cursor: default;"
+                                          text-anchor="middle" cursor="pointer">부동산
+                                    </text>
+                                </g>
+                            </g>
+                            <g style="display: none;">
+                                <rect class="tooltip-rect-1" rx="5" ry="5" height="5%"
+                                      style="fill: rgb(255, 255, 255); stroke-width: 2;"></rect>
+                                <path class="tooltip-arrow-1"
+                                      d="M8.12887 4.95057L12.8981 -0.5L1.10188 -0.5L5.87114 4.95057C6.46875 5.63356 7.53125 5.63356 8.12887 4.95057Z"
+                                      fill="#FFF" style="stroke-width: 2;"></path>
+                                <text class="tooltip-text-1"
+                                      style="font-family: &quot;Helvetica Neue&quot;, Arial, sans-serif; font-weight: bold;"></text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 블로그 리스트 -->
+    <div class="col-md-4">
+        <div class="card" style="height: 400px;">
+            <div class="card-body overflow-auto">
+                <div class="card-body">
+                    <h5 class="card-title"><img src="/static/img/naver_blog.png" alt="Blog"> 블로그 리스트</h5>
+                    <!-- 각 블로그 항목에 대한 카드 -->
+                    <div class="card mb-4" style="border-radius: 10px;">
+                        <div class="card-body">
+                            <h6 class="card-title">블로그 제목 1</h6>
+                            <p class="card-text">블로그 내용 1의 간략한 설명이 여기에 들어갑니다.</p>
+                        </div>
+                    </div>
+                    <div class="card mb-4" style="border-radius: 15px;">
+                        <div class="card-body">
+                            <h6 class="card-title">블로그 제목 2</h6>
+                            <p class="card-text">블로그 내용 2의 간략한 설명이 여기에 들어갑니다.</p>
+                        </div>
+                    </div>
+                    <div class="card mb-4" style="border-radius: 15px;">
+                        <div class="card-body">
+                            <h6 class="card-title">블로그 제목 3</h6>
+                            <p class="card-text">블로그 내용 3의 간략한 설명이 여기에 들어갑니다.</p>
+                        </div>
+                    </div>
+                    <div class="card mb-4" style="border-radius: 10px;">
+                        <div class="card-body">
+                            <h6 class="card-title">블로그 제목 4</h6>
+                            <p class="card-text">블로그 내용 1의 간략한 설명이 여기에 들어갑니다.</p>
+                        </div>
+                    </div>
+                    <div class="card mb-4" style="border-radius: 15px;">
+                        <div class="card-body">
+                            <h6 class="card-title">블로그 제목 5</h6>
+                            <p class="card-text">블로그 내용 2의 간략한 설명이 여기에 들어갑니다.</p>
+                        </div>
+                    </div>
+                    <div class="card mb-4" style="border-radius: 15px;">
+                        <div class="card-body">
+                            <h6 class="card-title">블로그 제목 6</h6>
+                            <p class="card-text">블로그 내용 3의 간략한 설명이 여기에 들어갑니다.</p>
+                        </div>
+                    </div>
+                    <!-- 더 많은 블로그 카드를 추가할 수 있습니다 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h5 class="card-title"><img src="/static/img/youtube.png" alt="YouTube"> 유튜브 리스트</h5>
+                <div class="row">
+                    <!-- 첫 번째 유튜브 비디오 -->
+                    <div class="col-md-3">
+                        <div class="card">
+                            <img src="https://img.youtube.com/vi/D2aL5pVQO8Q/0.jpg" class="card-img-top"
+                                 alt="YouTube Video Thumbnail">
+                            <div class="card-body">
+                                <h5 class="card-title">임영웅 2024 IM HERO THE STADIUM CONCERT Teaser</h5>
+                                <p class="card-text">임영웅 웅튜브, 구독♡좋아요♡알람설정m 열심히 할게요/당신도 누를 수 있도록</p>
+                                <a href="https://youtu.be/D2aL5pVQO8Q" class="btn btn-primary">동영상 보러 가기</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 두 번째 유튜브 비디오 -->
+                    <div class="col-md-3">
+                        <div class="card">
+                            <img src="https://img.youtube.com/vi/dAWO-fPF1s0/0.jpg" class="card-img-top"
+                                 alt="YouTube Video Thumbnail">
+                            <div class="card-body">
+                                <h5 class="card-title">피트니스 루틴의 이점</h5>
+                                <p class="card-text">시니어를 위한 건강한 생활습관을 구축하는 피트니스 루틴의 중요성을 설명합니다.</p>
+                                <a href="https://youtu.be/dAWO-fPF1s0" class="btn btn-primary">동영상 보러 가기</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 세 번째 유튜브 비디오 -->
+                    <div class="col-md-3">
+                        <div class="card">
+                            <img src="https://img.youtube.com/vi/emzrN4jC85c/0.jpg" class="card-img-top"
+                                 alt="YouTube Video Thumbnail">
+                            <div class="card-body">
+                                <h5 class="card-title">영양 가이드라인</h5>
+                                <p class="card-text">시니어의 건강을 지키기 위한 영양 가이드라인과 식단 조절 방법을 소개합니다.</p>
+                                <a href="https://youtu.be/emzrN4jC85c" class="btn btn-primary">동영상 보러 가기</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 네 번째 유튜브 비디오 -->
+                    <div class="col-md-3">
+                        <div class="card">
+                            <img src="https://img.youtube.com/vi/f3rdgKFl4CE/0.jpg" class="card-img-top"
+                                 alt="YouTube Video Thumbnail">
+                            <div class="card-body">
+                                <h5 class="card-title">가든 디자인 아이디어</h5>
+                                <p class="card-text">시니어를 위한 홈 가든 디자인과 관리 팁을 제공하여 활기찬 노후 생활을 돕습니다.</p>
+                                <a href="https://youtu.be/f3rdgKFl4CE" class="btn btn-primary">동영상 보러 가기</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+{% endblock %}

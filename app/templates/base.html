@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="kr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square.css">
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+    <!-- Javascript  -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='lib/owlcarousel/owl.carousel.min.css') }}">
+    <script src="{{ url_for('static', filename='lib/owlcarousel/owl.carousel.min.js') }}"></script>
+    <style>
+        .lobster-regular {
+          font-family: "Lobster", sans-serif;
+          font-weight: 400;
+          font-style: normal;
+        }
+        .nanum-square {
+            font-family: 'NanumSquare', sans-serif;
+        }
+        body {
+            font-family: 'NanumSquare', sans-serif;
+        }
+        #chat-box {
+            height: 500px;
+            overflow-y: scroll;
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+        .title {
+            font-family: 'NanumSquare', sans-serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        .user-message, .bot-message {
+            max-width: 75%;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .user-message {
+            background-color: #fbfbfb;
+            align-self: flex-end;
+        }
+        .bot-message {
+            background-color: rgba(57, 192, 237, 0.2);
+            align-self: flex-start;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light" style="background-color: #f0f0f0;">
+    <a class="navbar-brand" href="{{ url_for('index') }}">
+        <span class="lobster-regular">C'EST SI BON</span> : <span class="nanum-square">시니어를 위한 컨텐츠 큐레이션</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('trend_test') }}"
+                                    style="font-family: 'NanumSquare', sans-serif; font-weight: bold; color: black; font-size: larger;">트렌드
+                차트</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('travel') }}"
+                                    style="font-family: 'NanumSquare', sans-serif; font-weight: bold; color: black; font-size: larger;">여행</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('entertainment') }}"
+                                    style="font-family: 'NanumSquare', sans-serif; font-weight: bold; color: black; font-size: larger;">취미</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('health') }}"
+                                    style="font-family: 'NanumSquare', sans-serif; font-weight: bold; color: black; font-size: larger;">건강</a>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('image_gallery') }}"
+                                    style="font-family: 'NanumSquare', sans-serif; font-weight: bold; color: black; font-size: larger;">브라보
+                마이 라이프</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('ai_article') }}"
+                                    style="font-family: 'NanumSquare', sans-serif; font-weight: bold; color: black; font-size: larger;">AI
+                기사생성</a></li>
+        </ul>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item"><a class="nav-link" href="#" style="font-family: 'NanumSquare', sans-serif;"><i
+                    class="fas fa-sign-in-alt"></i> 로그인</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" style="font-family: 'NanumSquare', sans-serif;"><i
+                    class="fas fa-user-plus"></i> 회원가입</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" style="font-family: 'NanumSquare', sans-serif;"><i
+                    class="fas fa-search"></i> 검색</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Chatbot Message Card -->
+<div id="chatbot-message-card"
+     style="position: fixed; bottom: 20px; right: 110px; width: 300px; background: white; border: 1px solid #ccc; border-radius: 15px; box-shadow: 0 0 22px rgba(0,0,0,0.5); z-index: 1000; padding: 15px; font-family: 'NanumSquare', sans-serif;">
+    <p style="margin: 0; font-size: 14px;">물품구매부터 예약대행까지 어려운 건 모두 쎄시봉의 챗봇 서비스로 편리하게 진행해 보세요!</p>
+</div>
+
+<!-- Chatbot Icon -->
+<div id="chatbot-icon" style="position: fixed; bottom: 20px; right: 20px; cursor: pointer; z-index: 1000;">
+    <img src="{{ url_for('static', filename='img/chatbot-icon.jpg') }}" alt="Chatbot Icon"
+         style="width: 75px; height: 75px;">
+</div>
+<!-- HTML 구조 -->
+<div id="chatbotPopup"
+     style="display: none; position: fixed; bottom: 100px; right: 30px; width: 480px; height: 675px; background: white; border: 1px solid #ccc; border-radius: 15px; box-shadow: 0 0 22px rgba(0,0,0,0.5); z-index: 999; font-family: 'NanumSquare', sans-serif;">
+    <div class="card" style="border-radius: 15px; height: 100%;">
+        <div class="card-header d-flex justify-content-between align-items-center p-3 bg-info text-white border-bottom-0"
+             style="border-top-left-radius: 15px; border-top-right-radius: 15px;">
+            <p class="title mb-0" style="font-family: 'NanumSquare', sans-serif;">쎄시 BOT</p>
+            <button onclick="toggleChatPopup()" style="background: none; border: none; color: white;">×</button>
+        </div>
+        <div class="card-body d-flex flex-column" id="chat-box" style="overflow-y: auto; height: 585px;">
+        </div>
+        <form id="chat-form" method="post">
+            <div class="form-outline">
+                <textarea class="form-control" name="message" id="textAreaExample" rows="2"
+                          style="font-family: 'NanumSquare', sans-serif;"></textarea>
+                <label class="form-label" for="textAreaExample">Type your message</label>
+            </div>
+            <div class="d-flex justify-content-end mt-2">
+                <button type="submit" class="btn btn-primary" style="font-family: 'NanumSquare', sans-serif;">Send
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    #chat-box img {
+        width: 50px; /* 입력 창 이미지와 같은 너비 */
+        height: 50px; /* 입력 창 이미지와 같은 높이 */
+        object-fit: cover; /* 이미지 비율 유지 */
+    }
+</style>
+
+
+{% for message in get_flashed_messages() %}
+<div class="alert alert-warning" role="alert" style="font-family: 'NanumSquare', sans-serif;">
+    {{ message }}
+</div>
+{% endfor %}
+
+{% block content %}{% endblock %}
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+<script>
+    function toggleChatPopup() {
+        var popup = document.getElementById('chatbotPopup');
+        popup.style.display = popup.style.display === 'none' ? 'block' : 'none';
+    }
+
+    document.getElementById('chatbot-icon').onclick = toggleChatPopup;
+</script>
+<script src="/static/js/main.js"></script>
+
+</body>
+</html>

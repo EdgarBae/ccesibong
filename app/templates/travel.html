@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>여행</title>
+    <style>
+        body {
+            background-color: #ffffff;
+        }
+        .post-entry-2 {
+            display: flex;
+            flex-direction: row;
+            margin-bottom: 1.5rem;
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        .post-entry-2 .thumbnail {
+            flex: 0 0 250px;
+            width: 250px;
+            height: 250px;
+            overflow: hidden;
+            border-radius: 4px;
+            margin-right: 20px;
+        }
+        .post-entry-2 .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .post-entry-2 .content {
+            flex: 1;
+        }
+        .post-meta {
+            font-size: 1rem;
+            color: #999;
+            margin-bottom: 10px;
+        }
+        h3 {
+            font-size: 1.75rem;
+            margin: 0.5rem 0;
+        }
+        .breadcrumb {
+            font-size: 1.25rem;
+            background: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+            list-style: none.
+        }
+        .breadcrumb-item {
+            display: inline;
+        }
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: " / ";
+            padding: 0 5px;
+            color: #999;
+        }
+        .summary {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            font-size: 1.125rem.
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">홈</a></li>
+            <li class="breadcrumb-item active" aria-current="page">여행</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        {% if featured_article %}
+        <div class="col-lg-12 post-entry-2">
+            <div class="thumbnail">
+                <img src="{{ url_for('static', filename=featured_article['image']) }}" alt="대표 기사 이미지" class="img-fluid">
+            </div>
+            <div class="content">
+                <div class="post-meta">
+                    <span class="date">{{ featured_article['category'] }}</span>
+                    <span class="mx-1">•</span>
+                    <span>{{ featured_article['date'] }}</span>
+                </div>
+                <h3><a href="{{ url_for('travel_detail', article_id=featured_article['id']) }}">{{ featured_article['title'] }}</a></h3>
+                <p class="summary">{{ featured_article['summary'] }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% for article_id, article in related_articles.items() %}
+        <div class="col-lg-12 post-entry-2">
+            <div class="thumbnail">
+                <img src="{{ url_for('static', filename=article['image']) }}" alt="기사 이미지" class="img-fluid">
+            </div>
+            <div class="content">
+                <div class="post-meta">
+                    <span class="date">{{ article['category'] }}</span>
+                    <span class="mx-1">•</span>
+                    <span>{{ article['date'] }}</span>
+                </div>
+                <h3><a href="{{ url_for('travel_detail', article_id=article['id']) }}">{{ article['title'] }}</a></h3>
+                <p class="summary">{{ article['summary'] }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+{% endblock %}

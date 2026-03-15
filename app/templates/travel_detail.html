@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block content %}
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background-color: #ffffff;
+        }
+        .main-container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .feature-img, .main-image {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            text-align: center;
+        }
+        .feature-img img, .main-image {
+            width: 80%;
+            height: auto;
+            object-fit: cover;
+        }
+        .heading, .main-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .content, .main-summary {
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">홈</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('travel') }}">여행</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ article['title'] }}</li>
+        </ol>
+    </nav>
+
+    <div class="main-container">
+        <style>
+            .main-title {
+                font-size: 26px; /* 기존 크기에서 2포인트 증가 */
+            }
+
+            .heading {
+                font-size: 24px; /* 기존 크기에서 2포인트 증가 */
+            }
+
+            .content {
+                font-size: 18px; /* 기존 크기에서 2포인트 증가 */
+            }
+        </style>
+        <!-- Combined Articles -->
+        <div id="articles" class="combined-articles mt-5">
+            <!-- Main Article as First Sub Article -->
+            <div class="article-container mb-4">
+                <h2 class="heading main-title">{{ article['title'] }}</h2>
+                <div class="feature-img mb-2">
+                    <img class="img-fluid" src="{{ url_for('static', filename=article['image']) }}"
+                         alt="{{ article['title'] }}">
+                </div>
+                <div class="content">{{ article['content'] | safe }}</div>
+            </div>
+
+            <!-- Sub Articles -->
+            {% for subarticle in article['subarticles'] %}
+            <div class="article-container mb-4">
+                <h2 class="heading">{{ subarticle['heading'] | safe }}</h2>
+                <div class="feature-img mb-2">
+                    <img class="img-fluid" src="{{ url_for('static', filename=subarticle['image']) }}"
+                         alt="{{ subarticle['heading'] }}">
+                </div>
+                <div class="content">{{ subarticle['content'] | replace('\n', '<br>') | safe }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 이달의 원픽쇼핑 아이템 -->
+
+    <div class="row">
+        <div class="col">
+            <h2>이달의 원픽쇼핑 아이템</h2>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <img class="card-img-top"
+                             src="https://image.msscdn.net/mfile_s01/_shopstaff/view.staff_65fcec462fee6.jpg?20240322113001"
+                             alt="Shopping Item 1">
+                        <div class="card-body">
+                            <h5 class="card-title">시니어 취향 저격 : 데님 펜츠</h5>
+                            <a href="https://www.musinsa.com/mz/brandsnap/view/399415" class="btn btn-primary">바로가기</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <img class="card-img-top"
+                             src="{{ url_for('static', filename='img/golf.jpg') }}"
+                             alt="Shopping Item 2">
+                        <div class="card-body">
+                            <h5 class="card-title">MH626 아이언</h5>
+                            <a href="https://smartstore.naver.com/the2829/products/7687988605?NaPm=ct%3Dlx6vvkdk%7Cci%3Ddd7cd90ad12cf5eb05679b6aa05e0da1763db971%7Ctr%3Dsls%7Csn%3D5324825%7Chk%3Df352c216161481fea2df2bb627f93b131422119b"
+                               class="btn btn-primary">바로가기</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <img class="card-img-top"
+                             src="{{ url_for('static', filename='img/mistrot.jpg') }}"
+                             alt="Shopping Item 3">
+                        <div class="card-body">
+                            <h5 class="card-title">〈미스트롯3〉 전국투어 콘서트</h5>
+                            <a href="https://tickets.interpark.com/goods/24003133" class="btn btn-primary">바로가기</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <img class="card-img-top"
+                             src="https://image.hanatour.com/usr/cms/resize/800_0/2024/01/24/10000/bcbe1dcf-9c22-4cbe-80ce-0a81f650edaa.jpg"
+                             alt="Shopping Item 4">
+                        <div class="card-body">
+                            <h5 class="card-title">방콕/파타야</h5>
+                            <a href="https://www.hanatour.com/trp/pkg/CHPC0PKG0200M200?pkgCd=AAP2092406137CA&depDay=20240613&newWin=true"
+                               class="btn btn-primary">바로가기</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Navigation Area -->
+    <div class="navigation-area mt-5">
+        <div class="row">
+            {% if previous_article %}
+            <div class="col-md-6 text-left">
+                <a href="{{ url_for('travel_detail', article_id=previous_article.id) }}"
+                   class="btn btn-secondary">
+                    이전 기사: {{ previous_article['title'] }}
+                </a>
+            </div>
+            {% endif %}
+
+            {% if next_article %}
+            <div class="col-md-6 text-right">
+                <a href="{{ url_for('travel_detail', article_id=next_article.id) }}" class="btn btn-secondary">
+                    다음 기사: {{ next_article['title'] }}
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <div class="mt-4 text-center">
+        <a href="{{ url_for('travel') }}" class="btn btn-primary"><i class="fas fa-arrow-left"></i> 여행 페이지로 돌아가기</a>
+    </div>
+</div>
+
+
+{% endblock %}
